@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PublicPulse — Your Voice, Our Action</title>
+  <link rel="stylesheet" href="landingPage.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-container">
+      <a class="logo">
+        <img src="logo.jpg" alt="PublicPulse Logo" class="logo-icon">
+        <span class="logo-text">PublicPulse</span>
+      </a>
+      <nav class="nav-links">
+        <a href="findticket.html" class="nav-link">Find Ticket</a>
+        <a href="interactive-help.html" class="nav-link">Help &amp; Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="banner-hero">
+      <div class="banner-background" style="background-image: url('delhi.png');"></div>
+      <div class="banner-content container">
+        <h1>
+          <span class="title-main">PublicPulse</span>
+          <span class="title-sub">Your Voice, Our Action.</span>
+        </h1>
+        <p>Report civic issues like water logging or sanitation, track official progress, and improve your city.</p>
+        <div class="cta-wrapper">
+          <a href="problem.html" class="problem-button banner-cta-button">Report a New Problem</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL tiles must be INSIDE this div -->
+    <div class="container stats-grid">
+
+      <a href="../AquaMap/frontend/index.html">
+        <div class="stat-tile">
+          <div class="tile-icon">💧</div>
+          <h3>Water</h3>
+          <p>AquaMap</p>
+        </div>
+      </a>
+
+      <div class="stat-tile disabled">
+        <div class="tile-icon">🛣️</div>
+        <h3>Roads</h3>
+        <p>Coming Soon</p>
+      </div>
+
+      <div class="stat-tile disabled">
+        <div class="tile-icon">🧹</div>
+        <h3>Sanity</h3>
+        <p>Coming Soon</p>
+      </div>
+
+      <div class="stat-tile disabled">
+        <div class="tile-icon">⚡</div>
+        <h3>Power</h3>
+        <p>Coming Soon</p>
+      </div>
+
+      <div class="stat-tile disabled">
+        <div class="tile-icon">🌳</div>
+        <h3>Parks</h3>
+        <p>Coming Soon</p>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="landingpage.js"></script>
+  <script>
+    const titleMain = document.querySelector('.title-main');
+    if (titleMain) {
+      setTimeout(() => titleMain.classList.add("done"), 1600);
+    }
+  </script>
+</body>
+</html>

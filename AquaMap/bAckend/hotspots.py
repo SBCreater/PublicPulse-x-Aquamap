@@ -1,0 +1,17 @@
+HOTSPOTS = [
+    {"name": "Minto Bridge",        "lat": 28.6419, "lng": 77.2311, "risk": 90, "ward": "Daryaganj"},
+    {"name": "Pul Prahladpur",       "lat": 28.5073, "lng": 77.2823, "risk": 82, "ward": "Prahladpur"},
+    {"name": "ITO Underpass",        "lat": 28.6289, "lng": 77.2409, "risk": 76, "ward": "ITO"},
+    {"name": "Zakhira Underpass",    "lat": 28.6618, "lng": 77.1490, "risk": 71, "ward": "Zakhira"},
+    {"name": "Mukarba Chowk",        "lat": 28.7196, "lng": 77.1836, "risk": 68, "ward": "Mukarba"},
+    {"name": "Lajpat Nagar",         "lat": 28.5677, "lng": 77.2437, "risk": 62, "ward": "Lajpat Nagar"},
+    {"name": "Dhaula Kuan",          "lat": 28.5921, "lng": 77.1606, "risk": 55, "ward": "Dhaula Kuan"},
+    {"name": "Rohini Sector 18",     "lat": 28.7358, "lng": 77.1134, "risk": 50, "ward": "Rohini"},
+    {"name": "Sarita Vihar",         "lat": 28.5350, "lng": 77.2900, "risk": 65, "ward": "Sarita Vihar"},
+    {"name": "Naraina",              "lat": 28.6350, "lng": 77.1350, "risk": 58, "ward": "Naraina"},
+    {"name": "Mayur Vihar Phase 1",  "lat": 28.6080, "lng": 77.2950, "risk": 60, "ward": "Mayur Vihar"},
+    {"name": "Patparganj",           "lat": 28.6270, "lng": 77.2980, "risk": 55, "ward": "Patparganj"},
+    {"name": "Dwarka Sector 11",     "lat": 28.5795, "lng": 77.0540, "risk": 48, "ward": "Dwarka"},
+    {"name": "Burari Chowk",         "lat": 28.7490, "lng": 77.2020, "risk": 72, "ward": "Burari"},
+    {"name": "Jahangirpuri",         "lat": 28.7311, "lng": 77.1630, "risk": 66, "ward": "Jahangirpuri"},
+]

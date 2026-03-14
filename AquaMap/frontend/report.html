@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Flooding — AquaMap</title>
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0e1a; --panel: #111827; --border: #1e293b;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #22c55e;
+      --text: #e2e8f0; --muted: #64748b;
+      --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+    #topbar {
+      background: rgba(10,14,26,0.97); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 24px; height: 56px; gap: 16px;
+    }
+    .logo { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--accent); }
+    .logo span { color: var(--text); }
+    .back-btn {
+      margin-left: auto; padding: 6px 14px; border-radius: 6px; font-size: 13px;
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      cursor: pointer; text-decoration: none; font-family: var(--sans);
+    }
+    .back-btn:hover { background: var(--border); }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 640px) { .container { grid-template-columns: 1fr; } }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .card-title {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+
+    #pick-map { height: 260px; border-radius: 8px; border: 1px solid var(--border); }
+    .coords { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, textarea {
+      width: 100%; padding: 9px 12px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 6px; color: var(--text);
+      font-family: var(--sans); font-size: 13px; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .form-group { margin-bottom: 16px; }
+    .sev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sev-btn {
+      padding: 10px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); cursor: pointer; text-align: center;
+      font-size: 12px; font-weight: 500; transition: all 0.15s;
+    }
+    .sev-btn .dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 auto 4px; }
+    .sev-btn.selected { border-color: var(--accent); background: rgba(59,130,246,0.1); }
+    .sev-btn[data-sev="1"] .dot { background: var(--safe); }
+    .sev-btn[data-sev="2"] .dot { background: var(--warning); }
+    .sev-btn[data-sev="3"] .dot { background: var(--danger); }
+
+    .submit-btn {
+      width: 100%; padding: 12px; background: var(--accent); color: white;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; margin-top: 8px;
+    }
+    .submit-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+    #error-msg { display: none; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 14px; text-align: center; color: var(--danger); margin-top: 12px; }
+
+    /* --- Registration Overlay --- */
+    #reg-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,0.78); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; }
+    #reg-overlay.hidden { display: none; }
+    #reg-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 380px; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .reg-btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; font-family: var(--sans); font-size: 14px; }
+    .reg-btn:disabled { opacity: 0.5; cursor: wait; }
+    .otp-row { display: flex; gap: 8px; justify-content: center; margin: 15px 0; }
+    .otp-box { width: 40px; height: 50px; text-align: center; font-size: 20px; background: var(--bg); border: 1px solid var(--border); color: white; border-radius: 6px; outline: none; }
+    .otp-box:focus { border-color: var(--accent); }
+    .phone-row { display: flex; gap: 8px; align-items: center; }
+    .phone-code { padding: 9px 10px; background: var(--border); border-radius: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .phone-row input { flex: 1; }
+
+    /* --- User Chip --- */
+    #user-chip { display: none; align-items: center; gap: 8px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); border-radius: 20px; padding: 4px 12px 4px 6px; }
+    #user-chip.show { display: flex; }
+    .u-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+
+    /* --- Ticket Popup --- */
+    #ticket-popup { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+    #ticket-popup.hidden { display: none; }
+    .ticket-modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 2.5rem 2rem; width: 100%; max-width: 340px;
+      text-align: center; display: flex; flex-direction: column; gap: 1rem;
+      animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .ticket-check {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(34,197,94,0.15); border: 2px solid var(--safe);
+      color: var(--safe); font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto;
+    }
+    .ticket-title { font-size: 1.3rem; font-weight: 700; color: var(--text); margin: 0; }
+    .ticket-sub { font-size: 0.85rem; color: var(--muted); margin: 0; line-height: 1.5; }
+    .ticket-id-box {
+      background: var(--bg); border: 1px dashed var(--accent);
+      border-radius: 10px; padding: 1rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .ticket-label { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+    .ticket-id-row { display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
+    .ticket-id-value { font-family: var(--mono); font-size: 2rem; font-weight: 700; color: var(--accent); letter-spacing: 0.15em; }
+    .ticket-copy-btn {
+      background: var(--border); border: 1px solid #374151; border-radius: 6px;
+      padding: 0.4rem 0.6rem; cursor: pointer; font-size: 1rem; transition: background 0.2s;
+    }
+    .ticket-copy-btn:hover { background: #374151; }
+    .copy-confirm { font-size: 0.75rem; color: var(--safe); font-weight: 600; min-height: 1rem; }
+    .ticket-note {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin: 0;
+      background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 8px; padding: 0.6rem 0.75rem;
+    }
+    .ticket-done-btn {
+      width: 100%; padding: 12px; background: var(--accent); color: white;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: var(--sans);
+    }
+    .ticket-done-btn:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+
+<!-- Registration Overlay -->
+<div id="reg-overlay">
+  <div id="reg-modal">
+    <div class="step active" id="step-1">
+      <h2 style="margin-bottom:8px">Create Account</h2>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:20px">Enter your mobile number to report flood data in Delhi.</p>
+      <div style="margin-bottom:14px">
+        <label>Mobile Number</label>
+        <div class="phone-row" style="margin-top:4px">
+          <span class="phone-code">+91</span>
+          <input id="reg-phone" type="tel" placeholder="9876543210" maxlength="10" />
+        </div>
+      </div>
+      <button class="reg-btn" onclick="sendOtp()">Send OTP</button>
+    </div>
+
+    <div class="step" id="step-2">
+      <h2>Verify Mobile</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:8px">Enter the 6-digit code sent to your phone.</p>
+      <div class="otp-row">
+        <input class="otp-box" id="otp-0" maxlength="1" oninput="moveFocus(0)" onkeydown="otpBack(event,0)" />
+        <input class="otp-box" id="otp-1" maxlength="1" oninput="moveFocus(1)" onkeydown="otpBack(event,1)" />
+        <input class="otp-box" id="otp-2" maxlength="1" oninput="moveFocus(2)" onkeydown="otpBack(event,2)" />
+        <input class="otp-box" id="otp-3" maxlength="1" oninput="moveFocus(3)" onkeydown="otpBack(event,3)" />
+        <input class="otp-box" id="otp-4" maxlength="1" oninput="moveFocus(4)" onkeydown="otpBack(event,4)" />
+        <input class="otp-box" id="otp-5" maxlength="1" oninput="moveFocus(5)" onkeydown="otpBack(event,5)" />
+      </div>
+      <p id="dev-hint" style="font-size:11px; color:var(--warning); text-align:center; font-family:var(--mono)"></p>
+      <button class="reg-btn" id="verify-btn" onclick="verifyOtp()">Verify & Register</button>
+      <button onclick="document.getElementById('step-2').classList.remove('active'); document.getElementById('step-1').classList.add('active');" style="width:100%; margin-top:8px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px;">← Back</button>
+    </div>
+
+    <div class="step" id="step-3" style="text-align:center">
+      <div style="font-size:40px; color:var(--safe)">✓</div>
+      <h2>Verified!</h2>
+      <p style="color:var(--muted); margin:10px 0 20px">Your profile is now live on Supabase.</p>
+      <button class="reg-btn" onclick="finishReg()">Start Reporting</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ticket Popup -->
+<div id="ticket-popup" class="hidden">
+  <div class="ticket-modal">
+    <div class="ticket-check">✓</div>
+    <p class="ticket-title">Report Submitted!</p>
+    <p class="ticket-sub">Save your ticket ID to track this report later.</p>
+    <div class="ticket-id-box">
+      <span class="ticket-label">Ticket ID</span>
+      <div class="ticket-id-row">
+        <span id="ticket-id-display" class="ticket-id-value">------</span>
+        <button class="ticket-copy-btn" onclick="copyTicketId()" title="Copy">📋</button>
+      </div>
+      <p id="copy-confirm" class="copy-confirm"></p>
+    </div>
+    <p class="ticket-note">📌 Screenshot or note this ID. You'll need it to check your report status.</p>
+    <button class="ticket-done-btn" onclick="closeTicketPopup()">Done</button>
+  </div>
+</div>
+
+<!-- Topbar -->
+<div id="topbar">
+  <div class="logo">AQUA<span>MAP</span></div>
+  <div id="user-chip">
+    <div class="u-avatar">📱</div>
+    <span id="u-name" style="font-size:12px; font-weight:500; color:var(--accent)"></span>
+    <button onclick="logout()" style="background:none; border:none; color:var(--muted); cursor:pointer; margin-left:5px">✕</button>
+  </div>
+  <a href="index.html" class="back-btn">← Back to Map</a>
+</div>
+
+<!-- Main Form -->
+<div class="container">
+  <div class="card">
+    <div class="card-title">Pin Your Location</div>
+    <div id="pick-map"></div>
+    <div class="coords">
+      <div><label>Lat</label><input id="lat" readonly /></div>
+      <div><label>Lng</label><input id="lng" readonly /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Report Details</div>
+    <div class="form-group" style="position:relative">
+      <label>Location Name</label>
+      <input id="location-name" placeholder="Type an address or click the map" autocomplete="off" />
+      <div id="suggestions-box" style="
+        display:none; position:absolute; top:100%; left:0; right:0; z-index:1000;
+        background:#1e293b; border:1px solid #334155; border-radius:6px;
+        margin-top:4px; max-height:180px; overflow-y:auto;
+      "></div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="desc" placeholder="Water depth, traffic status..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Severity</label>
+      <div class="sev-grid">
+        <div class="sev-btn" data-sev="1" onclick="selectSev(1)"><div class="dot"></div>Minor</div>
+        <div class="sev-btn" data-sev="2" onclick="selectSev(2)"><div class="dot"></div>Moderate</div>
+        <div class="sev-btn selected" data-sev="3" onclick="selectSev(3)"><div class="dot"></div>Severe</div>
+      </div>
+    </div>
+    <button class="submit-btn" id="submit-btn" onclick="submitReport()">Submit Report</button>
+    <div id="error-msg">Upload failed. Check RLS policies.</div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://sndynnioudgvrsdihyij.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNuZHlubmlvdWRndnJzZGloeWlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNDA1MDAsImV4cCI6MjA4ODkxNjUwMH0.wLzvHZv5z8r1_FE4VIfRGfFKAH1_4LwT7rC_0aAUe-s';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let selectedSev = 3;
+let pickedLat = null, pickedLng = null;
+let marker = null;
+let currentOtp = null;
+let pendingUser = null;
+
+// --- HELPERS ---
+function getUser() { try { return JSON.parse(localStorage.getItem('aquamap_user')); } catch { return null; } }
+function saveUser(u) { localStorage.setItem('aquamap_user', JSON.stringify(u)); }
+
+function generateTicketId() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let ticket = '';
+  for (let i = 0; i < 6; i++) ticket += chars.charAt(Math.floor(Math.random() * chars.length));
+  return ticket;
+}
+
+// --- REGISTRATION ---
+function sendOtp() {
+  const phone = document.getElementById('reg-phone').value.trim();
+  if (!/^\d{10}$/.test(phone)) { alert('Please enter a valid 10-digit mobile number.'); return; }
+  pendingUser = { phone: '+91' + phone };
+  currentOtp = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('dev-hint').innerText = "DEBUG OTP: " + currentOtp;
+  document.getElementById('step-1').classList.remove('active');
+  document.getElementById('step-2').classList.add('active');
+  setTimeout(() => document.getElementById('otp-0').focus(), 100);
+}
+
+function moveFocus(index) {
+  if (index < 5 && document.getElementById('otp-' + index).value !== "")
+    document.getElementById('otp-' + (index + 1)).focus();
+}
+
+function otpBack(e, index) {
+  if (e.key === 'Backspace' && !document.getElementById('otp-' + index).value && index > 0)
+    document.getElementById('otp-' + (index - 1)).focus();
+}
+
+async function verifyOtp() {
+  let entered = "";
+  for (let i = 0; i < 6; i++) entered += document.getElementById('otp-' + i).value;
+  if (entered.length < 6) { alert('Please enter the complete 6-digit OTP.'); return; }
+  if (entered !== currentOtp) { alert("Wrong OTP entered."); return; }
+
+  const btn = document.getElementById('verify-btn');
+  btn.disabled = true;
+  btn.innerText = "Creating Profile...";
+
+  const { error } = await supabaseClient.from('profiles').insert([{ phone: pendingUser.phone }]);
+  if (error) {
+    alert("Registration failed: " + error.message);
+    btn.disabled = false;
+    btn.innerText = "Verify & Register";
+    return;
+  }
+  saveUser(pendingUser);
+  document.getElementById('step-2').classList.remove('active');
+  document.getElementById('step-3').classList.add('active');
+}
+
+function finishReg() {
+  document.getElementById('reg-overlay').classList.add('hidden');
+  updateUserUI();
+}
+
+function updateUserUI() {
+  const user = getUser();
+  if (user) {
+    document.getElementById('reg-overlay').classList.add('hidden');
+    document.getElementById('user-chip').classList.add('show');
+    document.getElementById('u-name').innerText = user.phone;
+  }
+}
+
+function logout() {
+  localStorage.removeItem('aquamap_user');
+  location.reload();
+}
+
+// --- MAP ---
+const pickMap = L.map('pick-map').setView([28.6139, 77.2090], 12);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(pickMap);
+
+function placeMarker(lat, lng) {
+  pickedLat = lat;
+  pickedLng = lng;
+  document.getElementById('lat').value = lat.toFixed(5);
+  document.getElementById('lng').value = lng.toFixed(5);
+  if (marker) marker.remove();
+  marker = L.circleMarker([lat, lng], { radius: 8, fillColor: '#3b82f6', color: 'white', weight: 2, fillOpacity: 1 }).addTo(pickMap);
+}
+
+// Map click → reverse geocode → fill address box
+pickMap.on('click', async e => {
+  const { lat, lng } = e.latlng;
+  placeMarker(lat, lng);
+  document.getElementById('location-name').value = 'Locating...';
+  hideSuggestions();
+  try {
+    const res  = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+    const data = await res.json();
+    const addr = data?.display_name || '';
+    document.getElementById('location-name').value = addr.split(',').slice(0, 3).join(',').trim();
+  } catch {
+    document.getElementById('location-name').value = '';
+  }
+});
+
+// Address input → forward geocode → show dropdown suggestions
+let searchTimeout = null;
+
+document.getElementById('location-name').addEventListener('input', function() {
+  clearTimeout(searchTimeout);
+  const query = this.value.trim();
+  if (query.length < 3) { hideSuggestions(); return; }
+
+  searchTimeout = setTimeout(async () => {
+    try {
+      const res  = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=in&limit=5`);
+      const data = await res.json();
+      showSuggestions(data);
+    } catch {
+      hideSuggestions();
+    }
+  }, 400); // debounce 400ms
+});
+
+function showSuggestions(results) {
+  const box = document.getElementById('suggestions-box');
+  if (!results.length) { hideSuggestions(); return; }
+  box.innerHTML = '';
+  results.forEach(r => {
+    const item = document.createElement('div');
+    item.textContent = r.display_name;
+    item.style.cssText = 'padding:10px 12px; font-size:12px; cursor:pointer; border-bottom:1px solid #334155; color:#e2e8f0; line-height:1.4;';
+    item.onmouseenter = () => item.style.background = '#334155';
+    item.onmouseleave = () => item.style.background = 'transparent';
+    item.onclick = () => {
+      const lat = parseFloat(r.lat);
+      const lng = parseFloat(r.lon);
+      document.getElementById('location-name').value = r.display_name.split(',').slice(0, 3).join(',').trim();
+      placeMarker(lat, lng);
+      pickMap.setView([lat, lng], 15);
+      hideSuggestions();
+    };
+    box.appendChild(item);
+  });
+  box.style.display = 'block';
+}
+
+function hideSuggestions() {
+  document.getElementById('suggestions-box').style.display = 'none';
+}
+
+// Close suggestions when clicking elsewhere
+document.addEventListener('click', e => {
+  if (!e.target.closest('#location-name') && !e.target.closest('#suggestions-box')) {
+    hideSuggestions();
+  }
+});
+
+function selectSev(val) {
+  selectedSev = val;
+  document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-sev="${val}"]`).classList.add('selected');
+}
+
+// --- SUBMIT ---
+async function submitReport() {
+  const user = getUser();
+  if (!user) { document.getElementById('reg-overlay').classList.remove('hidden'); return; }
+  if (!pickedLat) { alert("Please pick a location on the map."); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerText = "Uploading...";
+
+  const ticketId = generateTicketId();
+
+  const { error } = await supabaseClient
+    .from('reports')
+    .insert([{
+      ticket_id:     ticketId,
+      lat:           pickedLat,
+      lng:           pickedLng,
+      location_name: document.getElementById('location-name').value || 'Unknown Location',
+      description:   document.getElementById('desc').value,
+      severity:      selectedSev,
+      reported_by:   user.phone
+    }]);
+
+  if (error) {
+    document.getElementById('error-msg').innerText = "Error: " + error.message;
+    document.getElementById('error-msg').style.display = 'block';
+    btn.disabled = false;
+    btn.innerText = "Submit Report";
+  } else {
+    showTicketPopup(ticketId);
+    btn.innerText = "Submit Report";
+    btn.disabled = false;
+  }
+}
+
+// --- TICKET POPUP ---
+function showTicketPopup(ticketId) {
+  document.getElementById('ticket-id-display').textContent = ticketId;
+  document.getElementById('copy-confirm').textContent = '';
+  document.getElementById('ticket-popup').classList.remove('hidden');
+}
+
+function copyTicketId() {
+  const ticketId = document.getElementById('ticket-id-display').textContent;
+  const confirm  = document.getElementById('copy-confirm');
+  navigator.clipboard.writeText(ticketId).then(() => {
+    confirm.textContent = '✓ Copied!';
+    setTimeout(() => confirm.textContent = '', 2000);
+  }).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = ticketId;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    confirm.textContent = '✓ Copied!';
+    setTimeout(() => confirm.textContent = '', 2000);
+  });
+}
+
+function closeTicketPopup() {
+  document.getElementById('ticket-popup').classList.add('hidden');
+  window.location.href = 'index.html';
+}
+
+window.onload = updateUserUI;
+</script>
+</body>
+</html>

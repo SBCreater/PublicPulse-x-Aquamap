@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Authority Dashboard — AquaMap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0e1a; --panel: #111827; --border: #1e293b;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #22c55e;
+      --text: #e2e8f0; --muted: #64748b;
+      --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+    #topbar {
+      background: rgba(10,14,26,0.97); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 24px; height: 56px; gap: 16px;
+    }
+    .logo { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--accent); }
+    .logo span { color: var(--text); }
+    .tag { font-size: 10px; background: rgba(59,130,246,0.15); color: var(--accent);
+      border: 1px solid rgba(59,130,246,0.3); padding: 2px 8px; border-radius: 4px;
+      font-family: var(--mono); letter-spacing: 0.05em; }
+    .back-btn {
+      margin-left: auto; padding: 6px 14px; border-radius: 6px; font-size: 13px;
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      cursor: pointer; text-decoration: none; font-family: var(--sans);
+    }
+    .back-btn:hover { background: var(--border); }
+
+    .page { padding: 24px; max-width: 1100px; margin: 0 auto; }
+
+    /* stat cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 700px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px 20px;
+    }
+    .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .stat-card .value { font-family: var(--mono); font-size: 28px; font-weight: 700; }
+    .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* main grid */
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 800px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .card-body { padding: 16px 18px; }
+
+    /* risk table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 0 0 10px; text-align: left; font-weight: 500; }
+    td { padding: 8px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .risk-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .risk-bar { height: 4px; border-radius: 2px; flex: 1; background: var(--border); }
+    .risk-bar-fill { height: 100%; border-radius: 2px; }
+    .risk-pct { font-family: var(--mono); font-size: 12px; font-weight: 700; min-width: 36px; }
+
+    /* reports table */
+    .report-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .report-row:last-child { border-bottom: none; }
+    .report-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .report-loc { font-size: 13px; font-weight: 500; }
+    .report-time { font-size: 11px; color: var(--muted); }
+    .report-desc { font-size: 12px; color: var(--muted); }
+    .sev-pill {
+      font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 600;
+      font-family: var(--mono);
+    }
+    .sev-1 { background: rgba(34,197,94,0.15); color: var(--safe); }
+    .sev-2 { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .sev-3 { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+    .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 20px 0; }
+
+    /* alert banner */
+    #alert-banner {
+      display: none; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px; font-size: 13px;
+    }
+    .alert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger);
+      animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  </style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">AQUA<span>MAP</span></div>
+  <span class="tag">AUTHORITY VIEW</span>
+  <a href="index.html" class="back-btn">← Live Map</a>
+</div>
+
+<div class="page">
+
+  <div id="alert-banner">
+    <div class="alert-dot"></div>
+    <span id="alert-text">Loading alerts...</span>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">High Risk Zones</div>
+      <div class="value" id="d-high" style="color:var(--danger)">—</div>
+      <div class="sub">Require immediate attention</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total Reports</div>
+      <div class="value" id="d-reports" style="color:var(--warning)">—</div>
+      <div class="sub">From citizens today</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Severe Reports</div>
+      <div class="value" id="d-severe" style="color:var(--danger)">—</div>
+      <div class="sub">Road blocked / impassable</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Zones Monitored</div>
+      <div class="value" id="d-total" style="color:var(--safe)">—</div>
+      <div class="sub">Across Delhi</div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="main-grid">
+
+    <!-- Risk zones table -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Ward Risk Levels</div>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th>Ward</th>
+              <th style="width:140px">Risk</th>
+            </tr>
+          </thead>
+          <tbody id="risk-table-body">
+            <tr><td colspan="3" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent reports -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Citizen Reports</div>
+      </div>
+      <div class="card-body">
+        <div id="reports-list"><div class="empty">Loading...</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+
+function getRiskColor(r) {
+  if (r >= 70) return '#ef4444';
+  if (r >= 45) return '#f59e0b';
+  return '#22c55e';
+}
+function timeAgo(ts) {
+  const diff = Math.floor((Date.now() - new Date(ts)) / 1000);
+  if (diff < 60) return `${diff}s ago`;
+  if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+  return `${Math.floor(diff/3600)}h ago`;
+}
+
+async function loadDashboard() {
+  // load hotspots
+  try {
+    const res = await fetch(`${API}/hotspots`);
+    const spots = await res.json();
+    const high = spots.filter(s => s.risk >= 70);
+
+    document.getElementById('d-high').textContent = high.length;
+    document.getElementById('d-total').textContent = spots.length;
+
+    // alert banner
+    if (high.length > 0) {
+      const banner = document.getElementById('alert-banner');
+      banner.style.display = 'flex';
+      document.getElementById('alert-text').textContent =
+        `ALERT: ${high.length} high-risk zone${high.length > 1 ? 's' : ''} active — ${high.map(s => s.name).join(', ')}`;
+    }
+
+    // risk table
+    const tbody = document.getElementById('risk-table-body');
+    tbody.innerHTML = spots.sort((a,b) => b.risk - a.risk).map(s => {
+      const color = getRiskColor(s.risk);
+      return `
+        <tr>
+          <td>${s.name}</td>
+          <td style="color:var(--muted)">${s.ward}</td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar">
+                <div class="risk-bar-fill" style="width:${s.risk}%;background:${color}"></div>
+              </div>
+              <span class="risk-pct" style="color:${color}">${s.risk}%</span>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch {
+    document.getElementById('risk-table-body').innerHTML =
+      '<tr><td colspan="3" class="empty">Backend offline</td></tr>';
+  }
+
+  // load reports
+  try {
+    const res = await fetch(`${API}/reports`);
+    const reports = await res.json();
+
+    document.getElementById('d-reports').textContent = reports.length;
+    const severe = reports.filter(r => r.severity === 3).length;
+    document.getElementById('d-severe').textContent = severe;
+
+    const listEl = document.getElementById('reports-list');
+    if (reports.length === 0) {
+      listEl.innerHTML = '<div class="empty">No citizen reports yet</div>';
+      return;
+    }
+    listEl.innerHTML = reports.map(r => `
+      <div class="report-row">
+        <div class="report-top">
+          <span class="report-loc">${r.location_name || 'Unknown'}</span>
+          <span class="sev-pill sev-${r.severity}">${['','Minor','Moderate','Severe'][r.severity]}</span>
+        </div>
+        <div class="report-top">
+          <span class="report-desc">${r.description || 'No description'}</span>
+          <span class="report-time">${timeAgo(r.timestamp)}</span>
+        </div>
+      </div>
+    `).join('');
+  } catch {
+    document.getElementById('reports-list').innerHTML = '<div class="empty">Could not load reports</div>';
+  }
+}
+
+loadDashboard();
+setInterval(loadDashboard, 30000);
+</script>
+</body>
+</html>

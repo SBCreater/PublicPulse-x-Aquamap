@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PublicPulse - Find Your Ticket</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="findticket.css" />
+</head>
+<body>
+
+  <!-- === 1. Main Header === -->
+  <header class="header">
+    <div class="container header-container">
+      <a href="landingPage.html" class="logo">
+        <img src="logo.jpg" alt="PublicPulse Logo" class="logo-icon" />
+        <span class="logo-text">PublicPulse</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="../AquaMap/frontend/index.html" class="nav-link">AquaMap</a>
+        <a href="findticket.html" class="nav-link active">Find Your Ticket</a>
+        <a href="interactive-help.html" class="nav-link">Help Me</a>
+      </nav>
+
+      <div class="header-actions"></div>
+    </div>
+  </header>
+
+  <!-- === 2. Breadcrumbs === -->
+  <div class="breadcrumbs">
+    <div class="container">
+      <a href="landingPage.html" class="breadcrumb-link">Home</a> &gt; Find Your Ticket Status
+    </div>
+  </div>
+
+  <!-- === 3. Main Content === -->
+  <main class="main-content-card">
+    <h1 class="title">Find Your Feedback Ticket</h1>
+    <p class="subtitle" id="form-instructions">Enter your 6-character ticket ID to check its status.</p>
+
+    <form id="find-ticket-form" class="feedback-form">
+      <div class="form-section">
+        <label for="ticket-id-input" class="form-label">Ticket ID</label>
+        <input
+          type="text"
+          id="ticket-id-input"
+          placeholder="e.g., A3X9KM"
+          class="form-input"
+          required
+          maxlength="6"
+          aria-describedby="form-instructions"
+          autocomplete="off"
+        />
+      </div>
+      <button type="submit" id="submit-button" class="btn-primary">Find Ticket</button>
+    </form>
+
+    <div id="ticket-results-container" class="hidden">
+      <h2 class="title" style="margin-top: 2rem;">Ticket Found</h2>
+      <div id="ticket-results" class="results-box"></div>
+    </div>
+
+    <p id="message-text" class="modal-text" style="text-align: center; margin-top: 1rem;" role="alert"></p>
+    <a href="problem.html" class="link-back">Submit a new problem</a>
+  </main>
+
+  <!-- Supabase CDN must load before your JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="findticket.js" defer></script>
+
+</body>
+</html>

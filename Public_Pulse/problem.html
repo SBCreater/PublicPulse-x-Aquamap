@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PublicPulse Feedback</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <link rel="stylesheet" href="problem.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+</head>
+<body>
+
+    <!-- ===== REGISTRATION OVERLAY ===== -->
+    <div id="reg-overlay" class="reg-overlay">
+        <div class="reg-modal">
+
+            <!-- Step 1: Phone only -->
+            <div class="reg-step active" id="reg-step-1">
+                <div class="reg-icon">🌐</div>
+                <h2 class="reg-title">Join PublicPulse</h2>
+                <p class="reg-sub">Enter your mobile number to submit feedback for public services.</p>
+                <div class="reg-field">
+                    <label>Mobile Number</label>
+                    <div class="phone-row">
+                        <span class="phone-code">+91</span>
+                        <input id="reg-phone" type="tel" placeholder="9876543210" maxlength="10" />
+                    </div>
+                </div>
+                <button class="reg-btn" id="send-otp-btn" onclick="sendOtp()">Send OTP →</button>
+            </div>
+
+            <!-- Step 2: OTP Verification -->
+            <div class="reg-step" id="reg-step-2">
+                <div class="reg-icon">📱</div>
+                <h2 class="reg-title">Verify Mobile</h2>
+                <p class="reg-sub">Enter the 6-digit code sent to your number.</p>
+                <div class="otp-row">
+                    <input class="otp-box" id="otp-0" maxlength="1" oninput="otpInput(0)" onkeydown="otpBack(event,0)" />
+                    <input class="otp-box" id="otp-1" maxlength="1" oninput="otpInput(1)" onkeydown="otpBack(event,1)" />
+                    <input class="otp-box" id="otp-2" maxlength="1" oninput="otpInput(2)" onkeydown="otpBack(event,2)" />
+                    <input class="otp-box" id="otp-3" maxlength="1" oninput="otpInput(3)" onkeydown="otpBack(event,3)" />
+                    <input class="otp-box" id="otp-4" maxlength="1" oninput="otpInput(4)" onkeydown="otpBack(event,4)" />
+                    <input class="otp-box" id="otp-5" maxlength="1" oninput="otpInput(5)" onkeydown="otpBack(event,5)" />
+                </div>
+                <p id="otp-debug-hint" class="otp-debug"></p>
+                <button class="reg-btn" id="verify-otp-btn" onclick="verifyOtp()">Verify & Register</button>
+                <button class="reg-back-btn" onclick="goToStep(1)">← Back</button>
+            </div>
+
+            <!-- Step 3: Success -->
+            <div class="reg-step" id="reg-step-3" style="text-align:center">
+                <div class="reg-success-icon">✓</div>
+                <h2 class="reg-title">You're in!</h2>
+                <p class="reg-sub">Your profile is live. Start submitting public feedback.</p>
+                <button class="reg-btn" onclick="finishRegistration()">Let's Go →</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== USER CHIP (top right) ===== -->
+    <div id="user-chip" class="user-chip hidden">
+        <div class="u-avatar" id="u-avatar">?</div>
+        <span id="u-name"></span>
+        <button class="u-logout" onclick="logout()" title="Logout">✕</button>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="container">
+        <h1 class="title">Public Service Feedback</h1>
+        <p class="subtitle">Select a topic to begin your report.</p>
+
+        <form id="uploadForm" class="feedback-form">
+
+            <div class="form-section">
+                <label for="topic-selector" class="form-label">Select Service Topic</label>
+                <select id="topic-selector" class="form-input">
+                    <option value="" disabled selected>Choose a service area...</option>
+                    <option value="Water Logging">Water Logging (AquaMap)</option>
+                    <option value="Sanitation & Waste Management" disabled>Sanitation & Waste Management (Coming Soon)</option>
+                    <option value="Electricity & Power Supply" disabled>Electricity & Power Supply (Coming Soon)</option>
+                    <option value="Parks & Recreation" disabled>Parks & Recreation (Coming Soon)</option>
+                    <option value="Other" disabled>Other (Coming Soon)</option>
+                </select>
+                <input type="text" id="other-topic-input" placeholder="Specify your topic here..." class="form-input hidden">
+            </div>
+
+            <div id="aquamap-view" class="form-section hidden fade-in">
+                <div class="aqua-grid" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px;">
+                    <div class="card">
+                        <label class="form-label">Pin Your Location</label>
+                        <div id="map-container" style="height: 250px; border-radius: 8px; margin-top: 10px;"></div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                            <input id="latitude" readonly placeholder="Lat" class="form-input">
+                            <input id="longitude" readonly placeholder="Lng" class="form-input">
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label class="form-label">Location Name</label>
+                            <input id="location-name-map" placeholder="e.g. Near Minto Bridge" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Logging Severity</label>
+                            <div class="sev-grid">
+                                <div class="sev-btn" onclick="selectSev(1)"><div class="dot green"></div>Minor</div>
+                                <div class="sev-btn" onclick="selectSev(2)"><div class="dot orange"></div>Moderate</div>
+                                <div class="sev-btn selected" onclick="selectSev(3)"><div class="dot red"></div>Severe</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="standard-view" class="form-section hidden fade-in">
+                <label for="problem-description" class="form-label">Explain the Problem</label>
+                <textarea id="problem-description" rows="4" placeholder="Please provide details about the issue..." class="form-input"></textarea>
+            </div>
+
+            <div id="general-fields" class="hidden fade-in">
+                <div class="form-section">
+                    <label class="form-label">Verify Location</label>
+                    <div class="button-group">
+                        <button type="button" id="nearby-location-btn" class="btn btn-secondary">GPS Pin</button>
+                        <button type="button" id="custom-location-btn" class="btn btn-grey">Manual Search</button>
+                    </div>
+                    <textarea id="location-status" rows="2" readonly placeholder="Address will appear here..." class="form-input" style="margin-top: 10px;"></textarea>
+                </div>
+
+                <button type="submit" id="submit-button" class="btn btn-primary">
+                    Submit Public Feedback
+                </button>
+            </div>
+            
+        </form>
+    </div>
+
+    <div id="message-box" class="modal-overlay hidden">
+        <div class="modal-content">
+            <p id="message-text" class="modal-text"></p>
+            <button onclick="document.getElementById('message-box').classList.add('hidden')" class="btn btn-secondary">Close</button>
+        </div>
+    </div>
+
+    <!-- ===== TICKET SUCCESS POPUP ===== -->
+    <div id="ticket-popup" class="modal-overlay hidden">
+        <div class="ticket-modal">
+            <div class="ticket-check">✓</div>
+            <h2 class="ticket-title">Complaint Submitted!</h2>
+            <p class="ticket-sub">Save your ticket ID to track this complaint later.</p>
+            <div class="ticket-id-box">
+                <span class="ticket-label">TICKET ID</span>
+                <div class="ticket-id-row">
+                    <span id="ticket-id-display" class="ticket-id-value">------</span>
+                    <button class="ticket-copy-btn" onclick="copyTicketId()" title="Copy">📋</button>
+                </div>
+                <p id="copy-confirm" class="copy-confirm hidden">✓ Copied to clipboard!</p>
+            </div>
+            <p class="ticket-note">📌 Screenshot or note this ID. You will need it to check your complaint status.</p>
+            <button class="btn btn-primary" onclick="closeTicketPopup()">Done</button>
+        </div>
+    </div>
+
+    <script src="problem.js"></script>
+</body>
+</html>

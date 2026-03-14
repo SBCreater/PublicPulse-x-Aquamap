@@ -1,0 +1,111 @@
+/* --- NEW STYLES --- */
+/* Universal box-sizing and body setup */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* Add a default font for consistent text */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* This gradient is based on the light blue in your image */
+  background: linear-gradient(90deg, #e0f2fe, #bae6fd); /* Tailwind sky-100 to sky-300 */
+}
+/* --- END NEW STYLES --- */
+
+
+/* Section Layout */
+.signup-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* --- MODIFIED --- */
+  /* Set the section to be at least the full height of the browser window */
+  min-height: 100vh;
+  /* Add some padding so the box doesn't touch the edges on small screens */
+  padding: 1rem;
+  /* padding-top and padding-bottom are removed as min-height handles the vertical centering */
+}
+
+/* Signup Box */
+.signup-box {
+  background-color: #ffffff;
+  border: 1px solid #dbeafe; /* light blue border */
+  box-shadow: 0 8px 25px rgba(14, 165, 233, 0.2);
+  border-radius: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  /* Set a max-width for better responsiveness */
+  width: 100%;
+  max-width: 400px; /* You can adjust this max-width */
+  /* Add padding here instead of the @media query for consistency */
+  padding: 2.5rem 2rem;
+}
+
+.signup-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(14, 165, 233, 0.25);
+}
+
+/* Input Fields */
+.input-field {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  color: #1e293b;
+  transition: all 0.3s ease;
+  background-color: #f8fafc;
+}
+
+.input-field:focus {
+  border-color: #06b6d4; /* cyan-500 */
+  background-color: #ffffff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+}
+
+/* Primary Button */
+.btn-primary {
+  background: linear-gradient(90deg, #0ea5e9, #14b8a6); /* cyan → teal */
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+  /* Make the button full width */
+  width: 100%;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, #0891b2, #0d9488);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+}
+
+/* Links */
+.link {
+  color: #0ea5e9;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.link:hover {
+  color: #0d9488;
+  text-decoration: underline;
+}
+
+/* Mobile adjustments */
+@media (max-width: 640px) {
+  /* We moved the padding to the main .signup-box style */
+  /* This media query is no longer necessary, but you can keep it for other mobile tweaks */
+  .signup-box {
+    padding: 2rem 1.5rem;
+  }
+}

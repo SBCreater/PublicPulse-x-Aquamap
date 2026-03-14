@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up | Public Pulse</title>
+
+  <!-- Tailwind CSS (for typography and spacing utilities) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom CSS (from your Canvas) -->
+  <link rel="stylesheet" href="signup.css" />
+</head>
+
+<!-- The body tag is now clean. All background and centering styles come from styles.css -->
+<body>
+
+  <!-- 🌍 Google Translate -->
+  <div id="google_translate_element" style="position: absolute; top: 1rem; right: 1rem; z-index: 100;"></div>
+
+  <!-- The class is changed to 'signup-section' to match styles.css -->
+  <section class="signup-section">
+    
+    <!-- The class is changed to 'signup-box' to match styles.css -->
+    <!-- Tailwind classes for layout (bg, shadow, padding, etc.) are removed -->
+    <div class="signup-box">
+
+      <!-- LOGO (updated to a working placeholder) -->
+      <img
+        src="logo1.jpg"
+        alt="logo"
+        class="mx-auto mb-8 w-32 h-32 object-contain rounded-full"
+      />
+
+      <!-- Typography classes from Tailwind are kept -->
+      <h1 class="text-gray-900 text-3xl font-bold mb-6 text-center">Create an Account</h1>
+      
+      <form id="signup-form">
+        <div class="mb-4">
+          <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            class="input-field"
+            placeholder="Choose a username"
+          />
+        </div>
+
+        <div class="mb-4">
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            class="input-field"
+            placeholder="Enter your email"
+          />
+        </div>
+
+        <div class="mb-4">
+          <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            required
+            class="input-field"
+            placeholder="Enter your phone number (10 digits)"
+          />
+        </div>
+
+        <div class="mb-6">
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            class="input-field"
+            placeholder="Create a strong password"
+          />
+        </div>
+
+        <!-- The 'w-full' class is removed as .btn-primary handles it -->
+        <button type="submit" class="btn-primary">Sign Up</button>
+      </form>
+
+      <p id="message" class="text-sm text-red-500 mt-4 text-center"></p>
+
+      <p class="text-sm text-gray-500 mt-5 text-center">
+        Already have an account?
+        <a href="login.html" class="link">Login</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'en'}, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <!-- Custom JS -->
+  <script src="signup.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+/* ===============================
+   GENERAL STYLES
+================================= */
+:root {
+    font-family: 'Inter', "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+}
+
+/* ===============================
+   LAYOUT
+================================= */
+.login-section {
+    /* Padding handled here for responsiveness */
+    padding: 4rem 1rem;
+}
+
+.login-box {
+    /* Styles for the main card container */
+    background-color: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 25px rgba(14, 165, 233, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.3s ease;
+    /* Default padding, adjusted by media query below */
+    padding: 2rem; 
+}
+
+.login-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 32px rgba(14, 165, 233, 0.25);
+}
+
+/* ===============================
+   INPUT FIELDS
+================================= */
+.input-field {
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.8rem;
+    font-size: 1rem;
+    color: #1e293b;
+    background-color: #f8fafc;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.input-field::placeholder {
+    color: #94a3b8;
+}
+
+.input-field:focus {
+    border-color: #06b6d4;
+    background-color: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+}
+
+/* ===============================
+   BUTTONS
+================================= */
+.btn-primary {
+    background: linear-gradient(90deg, #0ea5e9, #14b8a6);
+    color: white;
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+    width: 100%;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(90deg, #0284c7, #0d9488);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+}
+
+/* ===============================
+   LINKS
+================================= */
+.link {
+    color: #0ea5e9;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.3s ease, text-decoration 0.3s ease;
+}
+
+.link:hover {
+    color: #0d9488;
+    text-decoration: underline;
+}
+
+/* ===============================
+   LOGO
+================================= */
+.logo-placeholder {
+    /* Styles taken from your logo/placeholder intention */
+    width: 8rem;
+    height: 8rem;
+    object-fit: contain;
+    border-radius: 50%;
+    transition: transform 0.3s ease;
+    /* Added base styling for the placeholder itself */
+    background-color: #f1f5f9;
+    border: 3px solid #0ea5e9;
+}
+
+.logo-placeholder:hover {
+    transform: scale(1.05);
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+================================= */
+@media (max-width: 640px) {
+    .login-box {
+        padding: 2rem 1.5rem;
+    }
+
+    .logo-placeholder {
+        width: 6rem;
+        height: 6rem;
+    }
+}
+
+/* ===============================
+   GOOGLE TRANSLATE OVERRIDE
+================================= */
+#google_translate_element {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    box-shadow: 0 2px 10px rgba(14, 165, 233, 0.2);
+    font-size: 0.9rem;
+}
+
+.goog-te-banner-frame.skiptranslate,
+.goog-logo-link {
+    display: none !important;
+}
+
+body > .skiptranslate {
+    display: none !important;
+}

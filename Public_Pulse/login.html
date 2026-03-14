@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Public Pulse</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="loginPage.css" />
+</head>
+
+<body class="bg-gradient-to-br from-cyan-200 via-blue-100 to-teal-200 min-h-screen flex items-center justify-center">
+
+  <!-- 🌍 Google Translate -->
+  <div id="google_translate_element" class="absolute top-4 right-4"></div>
+
+  <section class="login-section w-full px-4">
+    <!-- 
+      FIX: Added 'mx-auto' class here. 
+      'w-full' and 'max-w-md' define the width.
+      'mx-auto' centers the box horizontally within the 'login-section'.
+      The 'body' classes handle the vertical centering.
+    -->
+    <div class="login-box bg-white rounded-2xl shadow-xl p-8 max-w-md w-full mx-auto">
+
+      <!-- LOGO -->
+      <img
+        src="logo1.jpg"
+        alt="Public Pulse Logo"
+        class="logo mx-auto mb-8 w-32 h-32 object-contain rounded-full"
+        onerror="this.src='https://placehold.co/128x128/0ea5e9/ffffff?text=PP'"
+      />
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <h1 class="text-gray-900 text-3xl font-bold mb-6 text-center">Login</h1>
+
+        <form>
+          <!-- FIX: Changed mb-4 to mb-6 for consistent spacing -->
+          <div class="mb-6">
+            <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              class="input-field w-full"
+              placeholder="Enter your username"
+            />
+          </div>
+
+          <div class="mb-6">
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="input-field w-full"
+              placeholder="Enter your password"
+            />
+          </div>
+
+          <button type="submit" class="btn-primary w-full mb-4">Login</button>
+
+          <p class="text-sm text-center text-gray-500">
+            <a href="#" id="show-forgot" class="link">Forgot your password?</a>
+          </p>
+
+          <p class="text-sm text-gray-500 mt-4 text-center">
+            Don’t have an account? <a href="signup.html" class="link">Sign up</a>
+          </p>
+        </form>
+      </div>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <div id="forgot-form" class="hidden">
+        <h1 class="text-gray-900 text-3xl font-bold mb-6 text-center">Reset Password</h1>
+
+        <p class="text-gray-600 text-center mb-6">
+          Enter your email or username to receive a password reset link.
+        </p>
+
+        <form>
+          <div class="mb-6">
+            <label for="forgot-email" class="block text-sm font-medium text-gray-700 mb-2">
+              Email or Username
+            </label>
+            <input
+              type="text"
+              id="forgot-email"
+              name="forgot-email"
+              required
+              class="input-field w-full"
+              placeholder="Enter your email or username"
+            />
+          </div>
+
+          <button type="submit" class="btn-primary w-full mb-4">Send Reset Link</button>
+
+          <p class="text-sm text-center text-gray-500">
+            <a href="#" id="back-to-login" class="link">Back to Login</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Translate Script -->
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <!-- Custom JS -->
+  <script src="login.js"></script>
+</body>
+</html>
+
